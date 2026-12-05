@@ -2,3 +2,6 @@ boto3
 numpy
 pandas
 scikit-learn==1.6.1
+fastapi
+uvicorn
+pydantic>=2,<3
