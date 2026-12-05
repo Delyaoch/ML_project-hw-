@@ -221,3 +221,24 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+
+# Virtual environments
+.venv/
+
+# Python and Jupyter
+__pycache__/
+.ipynb_checkpoints/
+
+# Secrets
+.env
+secretkeys.py
+
+# Local datasets
+data/
+
+# Model artifacts
+model.pkl
+
+# System files
+.DS_Store
