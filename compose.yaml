@@ -1,0 +1,13 @@
+services:
+  train:
+    build:
+      context: .
+      dockerfile: Dockerfile.train
+    environment:
+      KEY_ID: ${KEY_ID:?KEY_ID is required}
+      ACCESS_KEY: ${ACCESS_KEY:?ACCESS_KEY is required}
+    volumes:
+      - model_artifacts:/artifacts
+
+volumes:
+  model_artifacts:
