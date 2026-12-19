@@ -242,3 +242,8 @@ model.pkl
 
 # System files
 .DS_Store
+# MLflow
+mlruns/
+mlartifacts/
+mlflow.db
+mlflow.db-*
