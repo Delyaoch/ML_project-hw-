@@ -42,12 +42,52 @@ RF_PARAMS = {"n_estimators": 100, "random_state": RANDOM_STATE, "n_jobs": -1}
 MODEL_PATH = Path("/artifacts/model.pkl")
 
 
-# 2. Загрузка данных из S3
+# 6. Сохранение модели
 
-def create_s3_client():
-    return boto3.client(
-        "s3",
-        endpoint_url=S3_ENDPOINT,
-        aws_access_key_id=os.environ["KEY_ID"],
-        aws_secret_access_key=os.environ["ACCESS_KEY"],
-        region_name=S3_REGION,
+def save_pipeline(pipeline: Pipeline, path: Path = MODEL_PATH) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("wb") as f:
+        pickle.dump(pipeline, f)
+    print(f"Pipeline saved to {path}")
+
+
+# 7. Обучение и оценка модели
+
+def main(model_path: Path = MODEL_PATH) -> None:
+    s3 = create_s3_client()
+    df = read_s3_csv(s3, S3_BUCKET, S3_KEY)
+    print("Dataset shape:", df.shape)
+    df = clean_listings(df)
+
+    (X_train, y_train), (X_val, y_val), (X_test, y_test) = split_by_snapshot(df)
+    for name, X_part in [
+        ("Train", X_train),
+        ("Validation", X_val),
+        ("Test", X_test),
+    ]:
+        print(f"{name}: {X_part.shape}")
+
+    pipeline = build_pipeline()
+    pipeline.fit(X_train, y_train)
+
+    baseline = DummyRegressor(strategy="mean")
+    baseline.fit(X_train, y_train)
+
+    for split_name, X_part, y_part in [
+        ("Validation", X_val, y_val),
+        ("Test", X_test, y_test),
+    ]:
+        for model_name, y_pred in [
+            ("Random Forest + log", pipeline.predict(X_part)),
+            ("DummyRegressor (mean)", baseline.predict(X_part)),
+        ]:
+            metrics = evaluate(y_part, y_pred)
+            print(f"{split_name} | {model_name}:")
+            for name, value in metrics.items():
+                print(f"  {name}: {value:.4f}")
+
+    save_pipeline(pipeline, model_path)
+
+
+if __name__ == "__main__":
+    main()
