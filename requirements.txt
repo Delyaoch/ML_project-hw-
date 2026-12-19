@@ -7,3 +7,5 @@ uvicorn
 pydantic>=2,<3
 pytest
 httpx
+streamlit
+matplotlib
