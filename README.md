@@ -1,4 +1,4 @@
-# ML_project_hw
+# ML_project_hw (исправленная версия с новым источником)
 
 Проект **ML/DLOps**.
 
@@ -17,9 +17,9 @@
 - Endpoint: `https://storage.yandexcloud.net`
 - Region: `ru-central1`
 - Bucket: `mlops26-course-bucket`
-- Key: `prepared/train.csv`
+- Key: `prepared/listing.csv`
 
-Размер исходного датасета: 5724 наблюдения, 13 столбцов.
+Размер исходного датасета: 20151 наблюдени1, 13 столбцов.
 
 "Price"- целевая переменная
 
